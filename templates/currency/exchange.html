@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4 mb-5">
+    
+    <div class="d-flex align-items-center mb-4">
+        <a href="/home" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <div>
+            <h2 class="fw-bold mb-0">Money & Exchange</h2>
+            <p class="text-muted mb-0">Financial Guide for {{ destination.city }}</p>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center mb-5">
+        <div class="bg-light p-1 rounded-pill d-inline-flex position-relative" style="width: 300px;">
+            <div id="tab-bg" class="position-absolute bg-white rounded-pill shadow-sm" 
+                 style="width: 48%; height: 85%; top: 7.5%; left: 1.5%; transition: all 0.3s ease;"></div>
+            
+            <button onclick="switchTab('money')" id="tab-money" class="btn btn-transparent rounded-pill fw-bold text-dark w-50 position-relative z-2">
+                Money Info
+            </button>
+            <button onclick="switchTab('exchange')" id="tab-exchange" class="btn btn-transparent rounded-pill fw-medium text-muted w-50 position-relative z-2">
+                Converter
+            </button>
+        </div>
+    </div>
+
+    <div id="view-money" class="fade-in">
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="icon-box bg-success bg-opacity-10 text-success rounded-circle p-2 me-3"><i class="fas fa-coins"></i></div>
+                    <h5 class="fw-bold mb-0">Cash</h5>
+                </div>
+                <p class="text-muted small mb-0" style="line-height: 1.6;">{{ data.cash_advice }}</p>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3"><i class="fas fa-credit-card"></i></div>
+                    <h5 class="fw-bold mb-0">Cards</h5>
+                </div>
+                <p class="text-muted small mb-2" style="line-height: 1.6;">{{ data.card_advice }}</p>
+            </div>
+        </div>
+        <div class="mt-4">
+            <h6 class="fw-bold px-2 mb-2">Pro Tip</h6>
+            <div class="alert alert-warning border-0 rounded-4 d-flex align-items-center" role="alert">
+                <i class="fas fa-lightbulb fs-4 me-3"></i>
+                <div class="small fw-medium">{{ data.pro_tip }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-exchange" class="d-none fade-in">
+        
+        <div class="card border-0 shadow-lg rounded-4 mb-4 bg-primary text-white" style="background: linear-gradient(135deg, var(--primary-color), #1e40af); overflow: visible;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4 opacity-75">Currency Converter</h5>
+                
+                <div class="d-flex align-items-center justify-content-between mb-3 bg-white bg-opacity-10 p-2 rounded-3 position-relative">
+                    
+                    <div class="position-relative" style="width: 55%;">
+                        <div class="d-flex align-items-center cursor-pointer p-2 rounded hover-bg" onclick="openSearch()">
+                            <span id="selected-flag" class="me-2 fs-5">🇺🇸</span>
+                            <span id="selected-code" class="fw-bold text-white">USD</span>
+                            <i class="fas fa-chevron-down ms-2 text-white small opacity-50"></i>
+                        </div>
+
+                        <div id="currency-dropdown" class="position-absolute bg-white rounded-3 shadow-lg p-3 d-none" 
+                             style="top: 120%; left: 0; width: 300px; z-index: 1000; border: 1px solid rgba(0,0,0,0.1);">
+                            
+                            <div class="input-group mb-2 border rounded-3 p-1 bg-light">
+                                <span class="input-group-text bg-transparent border-0"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" id="currency-search" class="form-control border-0 shadow-none bg-transparent small" 
+                                       placeholder="Type Country or Currency..." onkeyup="filterCurrencies()" autocomplete="off">
+                            </div>
+
+                            <div id="currency-list" style="max-height: 250px; overflow-y: auto;">
+                                </div>
+                        </div>
+                    </div>
+
+                    <input type="number" id="amount-input" class="form-control border-0 fw-bold fs-4 shadow-none text-white bg-transparent text-end" 
+                           value="1" oninput="calculate()">
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between mt-4 pt-3 border-top border-white border-opacity-25">
+                    <div class="text-start">
+                        <small class="opacity-50 d-block mb-1">Converted Amount</small>
+                        <h2 class="fw-bold mb-0" id="result-text">---</h2>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-white text-primary fs-6">{{ data.currency_code }}</span>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <h6 class="fw-bold px-2 mb-3 text-muted">Where to Exchange</h6>
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-3 d-flex align-items-start">
+                <i class="fas fa-university text-primary fs-4 me-3 mt-1"></i>
+                <div><h6 class="fw-bold mb-1">ATM Withdrawals</h6><p class="text-muted small mb-0">{{ data.atm_advice }}</p></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 1. DATA: Rate of 1 USD to Destination Currency (From Backend)
+    const usdToLocalRate = {{ data.usd_rate }};
+    const localCode = "{{ data.currency_code }}";
+
+    // 2. DATA: EXTENDED CURRENCY LIST WITH COUNTRY KEYWORDS
+    const worldCurrencies = [
+        { code: "USD", name: "US Dollar", country: "United States, USA, America", flag: "🇺🇸", rateVsUSD: 1.0 },
+        { code: "EUR", name: "Euro", country: "Germany, France, Italy, Spain, Europe, Netherlands", flag: "🇪🇺", rateVsUSD: 1.08 },
+        { code: "GBP", name: "British Pound", country: "United Kingdom, UK, England, London", flag: "🇬🇧", rateVsUSD: 1.26 },
+        { code: "INR", name: "Indian Rupee", country: "India, Delhi, Mumbai", flag: "🇮🇳", rateVsUSD: 0.012 },
+        { code: "AUD", name: "Australian Dollar", country: "Australia, Sydney, Melbourne", flag: "🇦🇺", rateVsUSD: 0.65 },
+        { code: "CAD", name: "Canadian Dollar", country: "Canada, Toronto, Vancouver", flag: "🇨🇦", rateVsUSD: 0.74 },
+        { code: "SGD", name: "Singapore Dollar", country: "Singapore", flag: "🇸🇬", rateVsUSD: 0.74 },
+        { code: "JPY", name: "Japanese Yen", country: "Japan, Tokyo, Osaka", flag: "🇯🇵", rateVsUSD: 0.0067 },
+        { code: "CNY", name: "Chinese Yuan", country: "China, Beijing, Shanghai", flag: "🇨🇳", rateVsUSD: 0.14 },
+        { code: "KRW", name: "South Korean Won", country: "South Korea, Seoul", flag: "🇰🇷", rateVsUSD: 0.00075 },
+        { code: "THB", name: "Thai Baht", country: "Thailand, Bangkok, Phuket", flag: "🇹🇭", rateVsUSD: 0.028 },
+        { code: "MYR", name: "Malaysian Ringgit", country: "Malaysia, Kuala Lumpur", flag: "🇲🇾", rateVsUSD: 0.21 },
+        { code: "IDR", name: "Indonesian Rupiah", country: "Indonesia, Bali, Jakarta", flag: "🇮🇩", rateVsUSD: 0.000064 },
+        { code: "VND", name: "Vietnamese Dong", country: "Vietnam, Hanoi, Ho Chi Minh", flag: "🇻🇳", rateVsUSD: 0.000041 },
+        { code: "PHP", name: "Philippine Peso", country: "Philippines, Manila", flag: "🇵🇭", rateVsUSD: 0.018 },
+        { code: "AED", name: "UAE Dirham", country: "United Arab Emirates, Dubai, Abu Dhabi", flag: "🇦🇪", rateVsUSD: 0.27 },
+        { code: "SAR", name: "Saudi Riyal", country: "Saudi Arabia, Riyadh, Mecca", flag: "🇸🇦", rateVsUSD: 0.27 },
+        { code: "RUB", name: "Russian Ruble", country: "Russia, Moscow", flag: "🇷🇺", rateVsUSD: 0.011 },
+        { code: "BRL", name: "Brazilian Real", country: "Brazil, Rio", flag: "🇧🇷", rateVsUSD: 0.20 },
+        { code: "MXN", name: "Mexican Peso", country: "Mexico", flag: "🇲🇽", rateVsUSD: 0.059 }
+    ];
+
+    let currentSelectedRate = 1.0;
+
+    // --- LOGIC ---
+
+    function initDropdown() {
+        renderList(worldCurrencies);
+    }
+
+    function renderList(list) {
+        const container = document.getElementById('currency-list');
+        container.innerHTML = '';
+        
+        if(list.length === 0) {
+            container.innerHTML = '<div class="p-3 text-muted small text-center">No currency found</div>';
+            return;
+        }
+
+        list.forEach(curr => {
+            const item = document.createElement('div');
+            item.className = 'currency-item d-flex align-items-center p-2 rounded-2 cursor-pointer border-bottom border-light';
+            item.onclick = () => selectCurrency(curr.code, curr.flag, curr.rateVsUSD);
+            
+            // Highlight matching logic could go here, but simple display is cleaner
+            item.innerHTML = `
+                <span class="fs-4 me-3">${curr.flag}</span>
+                <div>
+                    <div class="fw-bold text-dark small">${curr.code} - ${curr.name}</div>
+                    <div class="text-muted" style="font-size: 0.7rem;">${curr.country}</div>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function openSearch() {
+        document.getElementById('currency-dropdown').classList.remove('d-none');
+        const searchInput = document.getElementById('currency-search');
+        searchInput.value = ''; // Clear previous search
+        searchInput.focus();
+        renderList(worldCurrencies); // Show all initially
+    }
+
+    function filterCurrencies() {
+        const input = document.getElementById('currency-search').value.toLowerCase();
+        
+        const filtered = worldCurrencies.filter(curr => {
+            return curr.name.toLowerCase().includes(input) || 
+                   curr.code.toLowerCase().includes(input) || 
+                   curr.country.toLowerCase().includes(input);
+        });
+
+        renderList(filtered);
+    }
+
+    function selectCurrency(code, flag, rateToUSD) {
+        document.getElementById('selected-code').innerText = code;
+        document.getElementById('selected-flag').innerText = flag;
+        currentSelectedRate = rateToUSD;
+        
+        document.getElementById('currency-dropdown').classList.add('d-none');
+        calculate();
+    }
+
+    function calculate() {
+        const inputAmount = document.getElementById('amount-input').value;
+        const amountInUSD = inputAmount * currentSelectedRate;
+        const finalAmount = (amountInUSD * usdToLocalRate).toFixed(2);
+
+        document.getElementById('result-text').innerText = finalAmount;
+    }
+
+    // Close on click outside
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('currency-dropdown');
+        const trigger = document.querySelector('.cursor-pointer');
+        
+        // If clicking inside dropdown or trigger, do nothing
+        if (dropdown.contains(e.target) || trigger.contains(e.target)) return;
+        
+        dropdown.classList.add('d-none');
+    });
+
+    function switchTab(tab) {
+        const bg = document.getElementById('tab-bg');
+        const btnMoney = document.getElementById('tab-money');
+        const btnEx = document.getElementById('tab-exchange');
+        const viewMoney = document.getElementById('view-money');
+        const viewEx = document.getElementById('view-exchange');
+
+        if (tab === 'money') {
+            bg.style.left = '1.5%';
+            btnMoney.classList.replace('fw-medium', 'fw-bold'); btnMoney.classList.replace('text-muted', 'text-dark');
+            btnEx.classList.replace('fw-bold', 'fw-medium'); btnEx.classList.replace('text-dark', 'text-muted');
+            viewMoney.classList.remove('d-none'); viewEx.classList.add('d-none');
+        } else {
+            bg.style.left = '50.5%';
+            btnEx.classList.replace('fw-medium', 'fw-bold'); btnEx.classList.replace('text-muted', 'text-dark');
+            btnMoney.classList.replace('fw-bold', 'fw-medium'); btnMoney.classList.replace('text-dark', 'text-muted');
+            viewEx.classList.remove('d-none'); viewMoney.classList.add('d-none');
+            calculate();
+        }
+    }
+
+    initDropdown();
+    calculate();
+</script>
+
+<style>
+    .cursor-pointer { cursor: pointer; }
+    .currency-item:hover { background-color: #f1f5f9; }
+    .fade-in { animation: fadeIn 0.4s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* Scrollbar styling for the list */
+    #currency-list::-webkit-scrollbar { width: 6px; }
+    #currency-list::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+</style>
+{% endblock %}

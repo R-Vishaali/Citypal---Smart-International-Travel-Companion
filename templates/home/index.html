@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<div id="sidebar" class="sidebar bg-white shadow-lg h-100 d-flex flex-column" style="width: 280px; transition: 0.3s; z-index: 2000;">
+    
+    <div class="p-4 d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            <img src="https://img.icons8.com/fluency/48/compass.png" alt="Logo" width="32" class="me-2">
+            <div>
+                <h4 class="fw-bold mb-0 text-dark">Menu</h4>
+                <small class="text-muted" style="font-size: 0.75rem;">CityPal Travel AI</small>
+            </div>
+        </div>
+        <button onclick="toggleSidebar()" class="btn btn-light rounded-circle shadow-sm text-muted p-2" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div class="px-3 flex-grow-1 mt-2">
+        <ul class="list-unstyled d-flex flex-column gap-3">
+            
+            <li>
+                <a href="/profile" class="sidebar-item d-flex align-items-center p-3 rounded-4 text-decoration-none">
+                    <div class="icon-box bg-light rounded-circle me-3 d-flex align-items-center justify-content-center">
+                        <img src="https://img.icons8.com/fluency/48/test-account.png" alt="Profile" width="28">
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="d-block fw-bold text-dark">My Account</span>
+                        <small class="text-muted" style="font-size: 0.75rem;">Manage Profile</small>
+                    </div>
+                    <i class="fas fa-chevron-right text-muted opacity-25 small"></i>
+                </a>
+            </li>
+
+            <li>
+                <a href="/set-destination" class="sidebar-item d-flex align-items-center p-3 rounded-4 text-decoration-none">
+                    <div class="icon-box bg-light rounded-circle me-3 d-flex align-items-center justify-content-center">
+                        <img src="https://img.icons8.com/fluency/48/map-marker.png" alt="City" width="28">
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="d-block fw-bold text-dark">Change City</span>
+                        <small class="text-muted" style="font-size: 0.75rem;">Current: {{ destination.city }}</small>
+                    </div>
+                    <i class="fas fa-chevron-right text-muted opacity-25 small"></i>
+                </a>
+            </li>
+
+        </ul>
+    </div>
+
+    <div class="p-4 border-top">
+        <a href="/logout" class="d-flex align-items-center text-danger text-decoration-none fw-bold sidebar-logout p-3 rounded-4" style="background-color: #fff5f5;">
+            <img src="https://img.icons8.com/fluency/48/exit.png" alt="Logout" width="24" class="me-3">
+            <span>Log Out</span>
+        </a>
+    </div>
+</div>
+
+<div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<style>
+    /* Icon Box styling to frame the images nicely */
+    .icon-box {
+        width: 45px; 
+        height: 45px;
+        transition: transform 0.2s;
+    }
+
+    /* Sidebar Item Hover Animation */
+    .sidebar-item {
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+    
+    .sidebar-item:hover {
+        background-color: #f8f9fa;
+        border-color: #e9ecef;
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+    
+    .sidebar-item:hover .icon-box {
+        transform: scale(1.1); /* Slight zoom on icon hover */
+    }
+
+    /* Standard Sidebar CSS */
+    .sidebar {
+        position: fixed; top: 0; left: -320px; height: 100vh; width: 300px;
+        z-index: 9999; transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.active { left: 0; }
+
+    #sidebar-overlay {
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.4); z-index: 1999; display: none;
+        backdrop-filter: blur(2px);
+    }
+    #sidebar-overlay.active { display: block; }
+</style>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('active');
+        document.getElementById('sidebar-overlay').classList.toggle('active');
+    }
+</script>
+
+<div class="pb-5 mb-5"> 
+    
+   <div class="d-flex justify-content-between align-items-center home-header mb-3">
+        <button class="btn btn-link text-dark p-0" onclick="toggleSidebar()">
+            <i class="fas fa-bars fa-lg"></i>
+        </button>
+        
+        <center><div class="location-badge">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>{{ destination.city }}, {{ destination.country }}</span>
+        </div></center>
+        
+        
+    </div>
+
+    <div class="mb-4 position-relative z-2">
+        <form action="/search" method="GET" id="main-search-form" class="shadow-sm rounded-pill bg-white d-flex align-items-center p-2 border">
+            <i class="fas fa-search text-muted ms-3 me-2"></i>
+            <input type="text" name="query" class="form-control border-0 shadow-none" 
+                   placeholder="Search for food, shops, places..." required>
+            <input type="hidden" name="filter_dist" id="input-dist" value="5">
+            <input type="hidden" name="filter_price" id="input-price" value="5000">
+            <button type="button" class="btn btn-light rounded-circle text-primary ms-2" 
+                    data-bs-toggle="offcanvas" data-bs-target="#filterSidebar">
+                <i class="fas fa-sliders-h"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="offcanvas offcanvas-end rounded-start-4 border-0" tabindex="-1" id="filterSidebar" style="width: 300px;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold"><i class="fas fa-sliders-h me-2 text-primary"></i>Filters</h5>
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="mb-4">
+                <label class="fw-bold mb-2 d-flex justify-content-between">
+                    <span><i class="fas fa-map-marker-alt me-1 text-danger"></i> Max Distance</span>
+                    <span class="text-primary small" id="dist-display">5 km</span>
+                </label>
+                <input type="range" class="form-range" min="1" max="20" step="1" id="range-dist" value="5" oninput="updateFilters()">
+                <div class="d-flex justify-content-between text-muted small">
+                    <span>1km</span>
+                    <span>20km</span>
+                </div>
+            </div>
+            <hr class="text-muted opacity-25">
+            <div class="mb-4">
+                <label class="fw-bold mb-2 d-flex justify-content-between">
+                    <span><i class="fas fa-wallet me-1 text-success"></i> Max Price</span>
+                    <span class="text-primary small" id="price-display">₹5000</span>
+                </label>
+                <input type="range" class="form-range" min="100" max="10000" step="100" id="range-price" value="5000" oninput="updateFilters()">
+                <div class="d-flex justify-content-between text-muted small">
+                    <span>₹100</span>
+                    <span>₹10k+</span>
+                </div>
+            </div>
+            <div class="d-grid mt-auto">
+                <button type="button" class="btn btn-primary rounded-pill fw-bold py-2" data-bs-dismiss="offcanvas">
+                    Apply Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <div class="row g-3"> 
+            <div class="col-6">
+                <a href="/airport" class="d-block text-decoration-none h-100">
+                    <div class="card border-0 shadow-sm rounded-4 text-center py-3 h-100">
+                        <div class="card-body">
+                            <div class="mb-2 text-teal">
+                                <i class="fas fa-plane-arrival fa-2x" style="color: #2dd4bf;"></i>
+                            </div>
+                            <span class="fw-bold text-dark small">Airport</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6">
+                <a href="/guide/dos-and-donts" class="d-block text-decoration-none h-100">
+                    <div class="card border-0 shadow-sm rounded-4 text-center py-3 h-100">
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <i class="fas fa-book-open fa-2x" style="color: #2dd4bf;"></i>
+                            </div>
+                            <span class="fw-bold text-dark small">Do's & Don'ts</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h5 class="fw-bold mb-3">Essential Information</h5>
+        <div class="d-flex flex-column gap-3">
+            
+            <a href="/essentials/sim-card" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 essential-bar">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="bg-light rounded-circle p-2 me-3 text-center" style="width: 45px; height: 45px;">
+                            <i class="fas fa-sim-card fa-lg text-primary" style="line-height: 28px;"></i>
+                        </div>
+                        <span class="fw-bold text-dark">Available SIM / eSIM Card</span>
+                        <i class="fas fa-chevron-right ms-auto text-muted small"></i>
+                    </div>
+                </div>
+            </a>
+
+            <a href="/transport" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 essential-bar">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="bg-light rounded-circle p-2 me-3 text-center" style="width: 45px; height: 45px;">
+                            <i class="fas fa-subway fa-lg text-danger" style="line-height: 28px;"></i>
+                        </div>
+                        <span class="fw-bold text-dark">How to get a Transport Card</span>
+                        <i class="fas fa-chevron-right ms-auto text-muted small"></i>
+                    </div>
+                </div>
+            </a>
+
+            <a href="/transport/taxi-apps" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 essential-bar">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="bg-light rounded-circle p-2 me-3 text-center" style="width: 45px; height: 45px;">
+                            <i class="fas fa-taxi fa-lg text-info" style="line-height: 28px;"></i>
+                        </div>
+                        <span class="fw-bold text-dark">Best Taxi Apps</span>
+                        <i class="fas fa-chevron-right ms-auto text-muted small"></i>
+                    </div>
+                </div>
+            </a>
+
+            <a href="/currency/exchange" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 essential-bar">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="bg-light rounded-circle p-2 me-3 text-center" style="width: 45px; height: 45px;">
+                            <i class="fas fa-exchange-alt fa-lg text-success" style="line-height: 28px;"></i>
+                        </div>
+                        <span class="fw-bold text-dark">Currency & Exchange</span>
+                        <i class="fas fa-chevron-right ms-auto text-muted small"></i>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h5 class="fw-bold mb-3">Daily Essentials</h5>
+        
+        <div id="essential-loading" class="d-none align-items-center mb-2 text-primary">
+            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+            <small>Acquiring location...</small>
+        </div>
+
+        <div class="essentials-grid">
+            <div onclick="searchEssential('cafe')" class="essential-item cursor-pointer">
+                <div class="essential-icon"><i class="fas fa-coffee"></i></div>
+                <span class="small fw-medium">Cafe</span>
+            </div>
+            <div onclick="searchEssential('food')" class="essential-item cursor-pointer">
+                <div class="essential-icon"><i class="fas fa-utensils"></i></div>
+                <span class="small fw-medium">Food</span>
+            </div>
+            <div onclick="searchEssential('gadget')" class="essential-item cursor-pointer">
+                <div class="essential-icon"><i class="fas fa-mobile-alt"></i></div>
+                <span class="small fw-medium">Gadget</span>
+            </div>
+            <div onclick="searchEssential('grocery')" class="essential-item cursor-pointer">
+                <div class="essential-icon"><i class="fas fa-shopping-basket"></i></div>
+                <span class="small fw-medium">Grocery</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="bottom-nav">
+    <a href="/home" class="nav-item {{ 'active' if request.path == '/home' else '' }}">
+        <i class="fas fa-home nav-icon"></i>
+        <span>Home</span>
+    </a>
+    <a href="/map" class="nav-item {{ 'active' if request.path == '/map' else '' }}">
+        <i class="fas fa-map-marked-alt nav-icon"></i>
+        <span>Map</span>
+    </a>
+    <a href="/emergency" class="nav-item emergency">
+        <div style="background-color: #fee2e2; padding: 8px; border-radius: 50%; margin-top: -15px; border: 4px solid white;">
+            <i class="fas fa-exclamation-triangle text-danger"></i>
+        </div>
+        <span class="text-danger fw-bold">Emergency</span>
+    </a>
+    <a href="/chat" class="nav-item {{ 'active' if request.path == '/chat' else '' }}">
+        <i class="fas fa-robot nav-icon"></i> <span>AI Asst.</span>
+    </a>
+    <a href="/transport-hub" class="nav-item {{ 'active' if request.path == '/transport-hub' else '' }}">
+        <div class="position-relative">
+            <i class="fas fa-route nav-icon"></i>
+        </div>
+        <span>Transport</span>
+    </a>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('active');
+        document.getElementById('overlay').classList.toggle('active');
+    }
+
+    function updateFilters() {
+        const distVal = document.getElementById('range-dist').value;
+        const priceVal = document.getElementById('range-price').value;
+
+        document.getElementById('dist-display').innerText = distVal + " km";
+        document.getElementById('price-display').innerText = "₹" + priceVal;
+
+        document.getElementById('input-dist').value = distVal;
+        document.getElementById('input-price').value = priceVal;
+    }
+
+    function searchEssential(category) {
+        const loader = document.getElementById('essential-loading');
+        loader.classList.remove('d-none');
+        loader.classList.add('d-flex');
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    window.location.href = `/essentials/${category}?lat=${lat}&lng=${lng}`;
+                },
+                (error) => {
+                    console.warn("GPS failed, using city center.");
+                    window.location.href = `/essentials/${category}`;
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        } else {
+            window.location.href = `/essentials/${category}`;
+        }
+    }
+</script>
+
+<style>
+    .cursor-pointer { cursor: pointer; }
+    .essential-item:active { transform: scale(0.95); transition: 0.1s; }
+    /* Hover effect for Horizontal Bars */
+    .essential-bar { transition: transform 0.1s ease, background-color 0.2s; }
+    .essential-bar:active { transform: scale(0.98); }
+    .essential-bar:hover { background-color: #f8f9fa; }
+</style>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}

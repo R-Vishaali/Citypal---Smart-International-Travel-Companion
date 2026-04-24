@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="background-overlay"></div>
+
+<div class="container d-flex flex-column justify-content-center align-items-center min-vh-100 position-relative" style="z-index: 2;">
+    
+    <div class="text-center mb-5">
+        <div class="mb-4 d-inline-block p-3 rounded-circle bg-white shadow-sm animate-bounce">
+            <img src="https://img.icons8.com/fluency/96/globe-earth.png" alt="World" width="64">
+        </div>
+        <h2 class="fw-bold mb-2 display-6">Where to next?</h2>
+        <p class="text-muted">Enter a city to start your AI-guided journey</p>
+    </div>
+
+    <div class="w-100" style="max-width: 500px;">
+        <div class="position-relative shadow-sm rounded-pill bg-white">
+            <span class="position-absolute top-50 start-0 translate-middle-y ms-4 text-primary">
+                <i class="fas fa-search fa-lg"></i>
+            </span>
+            <input type="text" id="destination-input" 
+                   class="form-control form-control-lg border-0 rounded-pill py-3 ps-5 fw-bold" 
+                   placeholder="Search destination (e.g., Tokyo, Paris)..." 
+                   style="padding-left: 3.5rem !important;">
+            
+            <span class="position-absolute top-50 end-0 translate-middle-y me-3 text-muted cursor-pointer hover-scale">
+                <i class="fas fa-map-marker-alt"></i>
+            </span>
+        </div>
+        
+        <div id="suggestions" class="list-group mt-3 shadow-lg rounded-4 border-0 d-none overflow-hidden"></div>
+    </div>
+
+    <div class="mt-5 text-center">
+        <p class="small text-muted text-uppercase fw-bold ls-1 mb-3">Popular Destinations</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button class="btn btn-white border shadow-sm rounded-pill px-3 py-2 d-flex align-items-center gap-2 hover-lift" onclick="selectPreset('Tokyo')">
+                <img src="https://img.icons8.com/color/48/japan.png" width="20" alt="JP"> Tokyo
+            </button>
+            <button class="btn btn-white border shadow-sm rounded-pill px-3 py-2 d-flex align-items-center gap-2 hover-lift" onclick="selectPreset('Paris')">
+                <img src="https://img.icons8.com/color/48/france.png" width="20" alt="FR"> Paris
+            </button>
+            <button class="btn btn-white border shadow-sm rounded-pill px-3 py-2 d-flex align-items-center gap-2 hover-lift" onclick="selectPreset('New York')">
+                <img src="https://img.icons8.com/color/48/usa.png" width="20" alt="US"> New York
+            </button>
+            <button class="btn btn-white border shadow-sm rounded-pill px-3 py-2 d-flex align-items-center gap-2 hover-lift" onclick="selectPreset('Puducherry')">
+                <img src="https://img.icons8.com/color/48/india.png" width="20" alt="IN"> Puducherry
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const input = document.getElementById('destination-input');
+    const suggestionsBox = document.getElementById('suggestions');
+
+    // Handle Typing
+    input.addEventListener('input', async (e) => {
+        const query = e.target.value;
+        if (query.length < 3) { suggestionsBox.classList.add('d-none'); return; }
+
+        const response = await fetch('/api/search-destinations', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({query: query})
+        });
+        
+        const cities = await response.json();
+        suggestionsBox.innerHTML = '';
+        
+        if (cities.length > 0) {
+            suggestionsBox.classList.remove('d-none');
+            cities.forEach(city => {
+                const item = document.createElement('a');
+                item.href = "#";
+                item.className = "list-group-item list-group-item-action p-3 border-0 border-bottom d-flex align-items-center";
+                item.innerHTML = `
+                    <div class="bg-light rounded-circle p-2 me-3 text-primary"><i class="fas fa-city"></i></div>
+                    <div>
+                        <div class="fw-bold text-dark">${city.city}</div>
+                        <small class="text-muted">${city.country}</small>
+                    </div>
+                `;
+                item.onclick = () => saveDestination(city);
+                suggestionsBox.appendChild(item);
+            });
+        }
+    });
+
+    // Handle Chips
+    function selectPreset(cityName) {
+        input.value = cityName;
+        // Trigger search logic immediately for preset
+        const event = new Event('input');
+        input.dispatchEvent(event);
+    }
+
+    function saveDestination(cityData) {
+        fetch('/save-destination', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(cityData)
+        }).then(() => {
+            window.location.href = '/home';
+        });
+    }
+</script>
+
+<style>
+    /* Background Image Setup */
+    .background-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        /* REPLACE THIS URL with the image path you save */
+        background: url('https://img.freepik.com/free-vector/digital-global-connection-network-technology-background_1017-23324.jpg?w=1380') no-repeat center center fixed;
+        background-size: cover;
+        opacity: 0.15; /* Makes it transparent/subtle */
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    /* Input Focus Glow */
+    #destination-input:focus {
+        box-shadow: 0 0 0 4px rgba(32, 201, 151, 0.15); /* Green glow matching your theme */
+        border-color: #20c997 !important;
+    }
+
+    /* Animation for Chips */
+    .hover-lift {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hover-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
+        border-color: #20c997 !important;
+    }
+
+    .hover-scale:hover { transform: scale(1.2); color: #20c997 !important; }
+
+    /* Bounce Animation for logo */
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    .animate-bounce {
+        animation: float 3s ease-in-out infinite;
+    }
+</style>
+{% endblock %}

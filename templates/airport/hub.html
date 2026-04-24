@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4 mb-5">
+
+    <div class="d-flex align-items-center mb-4">
+        <a href="/home" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <div>
+            <h2 class="fw-bold mb-0">Airport Guide</h2>
+            <p class="text-muted mb-0">For {{ destination.city }}</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm bg-primary text-white mb-4 rounded-4 overflow-hidden position-relative">
+        <div class="card-body p-4 position-relative z-2">
+            <span class="badge bg-white text-primary mb-2">Nearest International Airport</span>
+            <h3 class="fw-bold mb-1">{{ airport.name }}</h3>
+            <p class="opacity-75 mb-3">{{ airport.code }} • {{ airport.distance }} from city center</p>
+
+            <button onclick="getDirections({{ airport.lat }}, {{ airport.lng }}, '{{ airport.name }}')"
+                class="btn btn-light text-primary fw-bold rounded-pill px-4">
+                <i class="fas fa-location-arrow me-2"></i> Navigate to Airport
+            </button>
+        </div>
+        <i class="fas fa-plane position-absolute text-white opacity-25"
+            style="font-size: 150px; right: -20px; bottom: -40px; transform: rotate(-15deg);"></i>
+    </div>
+
+    <div class="row g-3 justify-content-center">
+
+        <div class="col-md-4">
+            <a href="/airport/guide/preparation" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 result-card p-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-box bg-warning bg-opacity-10 text-warning rounded-circle p-3 me-3">
+                            <i class="fas fa-suitcase fa-lg"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Preparation</h5>
+                    </div>
+                    <p class="text-muted small">Documents, baggage allowance, and checklist before you fly.</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/airport/guide/arrival" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 result-card p-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-box bg-success bg-opacity-10 text-success rounded-circle p-3 me-3">
+                            <i class="fas fa-plane-arrival fa-lg"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Arrival Guide</h5>
+                    </div>
+                    <p class="text-muted small">Immigration, baggage claim, and customs at {{ airport.name }}.</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/airport/guide/departure" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 result-card p-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-box bg-info bg-opacity-10 text-info rounded-circle p-3 me-3">
+                            <i class="fas fa-plane-departure fa-lg"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Departure</h5>
+                    </div>
+                    <p class="text-muted small">Check-in, security, and gate information.</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a href="/airport/guide/airport_dos_and_donts" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100 result-card p-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-box bg-danger bg-opacity-10 text-danger rounded-circle p-3 me-3">
+                            <i class="fas fa-clipboard-check fa-lg"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-0">Do's & Don'ts</h5>
+                    </div>
+                    <p class="text-muted small">Essential etiquette and specific rules for this airport.</p>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function getDirections(lat, lng, name) {
+        // Simple redirect to the map page with coords
+        window.location.href = `/search?query=${name}&navigate=true`;
+    }
+</script>
+
+<style>
+    .result-card {
+        transition: transform 0.2s;
+    }
+
+    .result-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

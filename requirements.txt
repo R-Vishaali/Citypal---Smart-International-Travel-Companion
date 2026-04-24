@@ -1,0 +1,7 @@
+Flask
+pymongo
+python-dotenv
+flask-session
+flask-bcrypt
+google-generativeai
+requests

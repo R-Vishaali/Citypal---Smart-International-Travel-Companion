@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4 mb-5">
+    <div class="d-flex align-items-center mb-4">
+        <a href="/home" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <div>
+            <h4 class="fw-bold mb-0">Transport Cards</h4>
+            <small class="text-muted">Best options for {{ destination.city }}</small>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden cursor-pointer" onclick="window.location.href='/transport/ic-cards'">
+        <div class="card-body p-4 position-relative">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3">
+                    <i class="fas fa-credit-card fa-2x"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Rechargeable IC Card</h5>
+                    <small class="text-muted">Physical Card</small>
+                </div>
+            </div>
+            <p class="text-muted small mb-0">Best for long stays. Tap-and-go on trains, buses, and convenience stores.</p>
+            <i class="fas fa-chevron-right position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden cursor-pointer" onclick="window.location.href='/transport/qr-pass'">
+        <div class="card-body p-4 position-relative">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-3">
+                    <i class="fas fa-qrcode fa-2x"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-1">Mobile / QR Pass</h5>
+                    <small class="text-muted">Digital Ticket</small>
+                </div>
+            </div>
+            <p class="text-muted small mb-0">Best for short trips (1-3 days). Unlimited rides on subways/metros.</p>
+            <i class="fas fa-chevron-right position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+        </div>
+    </div>
+
+    
+</div>
+{% endblock %}

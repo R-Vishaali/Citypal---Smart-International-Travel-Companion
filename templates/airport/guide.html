@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4 mb-5">
+    
+    <div class="d-flex align-items-center mb-4">
+        <a href="/airport" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <div>
+            <span class="badge bg-primary mb-1">{{ guide_type }} Timeline</span>
+            <h2 class="fw-bold mb-0 text-capitalize">{{ airport_name }}</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="timeline-container position-relative">
+                <div class="timeline-line"></div>
+                
+                {% for step in steps %}
+                <div class="timeline-step d-flex align-items-center mb-4 cursor-pointer" 
+                     onclick="loadStep({{ loop.index0 }})" 
+                     id="step-node-{{ loop.index0 }}">
+                    
+                    <div class="step-circle flex-shrink-0 d-flex align-items-center justify-content-center me-3 
+                                {{ 'active-circle' if loop.index0 == 0 else '' }}">
+                        <span class="step-number">{{ loop.index }}</span>
+                        <i class="fas fa-check step-check d-none"></i>
+                    </div>
+                    
+                    <div class="step-title fw-bold text-muted {{ 'text-dark' if loop.index0 == 0 else '' }}" 
+                         id="step-text-{{ loop.index0 }}">
+                        {{ step.title }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-md-8 col-lg-9">
+            <div class="card border-0 shadow-lg rounded-4 h-100" style="min-height: 400px;">
+                <div class="card-body p-4 p-md-5 d-flex flex-column justify-content-center">
+                    
+                    <div id="step-content">
+                        <span class="badge bg-light text-primary mb-3" id="display-step-num">Step 1</span>
+                        <h3 class="fw-bold mb-3" id="display-title">{{ steps[0].title }}</h3>
+                        
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-muted text-uppercase small mb-2">Instructions</h6>
+                            <p class="lead fs-6" id="display-desc">
+                                {{ steps[0].description | safe }}
+                            </p>
+                        </div>
+
+                        <div class="bg-light p-3 rounded-3 mb-4">
+                            <h6 class="fw-bold text-dark mb-2"><i class="fas fa-info-circle me-2 text-info"></i>Keep Ready:</h6>
+                            <ul class="mb-0 text-muted" id="display-ready">
+                                {% for item in steps[0].keep_ready %}
+                                    <li>{{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <button class="btn btn-primary rounded-pill px-4 py-2 w-100" onclick="nextStep()">
+                            Complete & Next Step <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+
+                    <div id="completion-screen" class="text-center d-none">
+                        <div class="mb-3">
+                            <i class="fas fa-check-circle text-success" style="font-size: 80px;"></i>
+                        </div>
+                        <h2 class="fw-bold">All Set!</h2>
+                        <p class="text-muted mb-4">You have completed the {{ guide_type }} checklist.</p>
+                        <a href="/airport" class="btn btn-outline-primary rounded-pill px-4">Back to Airport Hub</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load Data from Flask
+    const stepsData = {{ steps | tojson }};
+    let currentStepIndex = 0;
+
+    function loadStep(index) {
+        if(index >= stepsData.length) return;
+
+        currentStepIndex = index;
+        const data = stepsData[index];
+
+        // 1. Update Content Panel
+        document.getElementById('display-step-num').innerText = `Step ${index + 1}`;
+        document.getElementById('display-title').innerText = data.title;
+        document.getElementById('display-desc').innerHTML = data.description;
+        
+        // Update "Keep Ready" list
+        const listContainer = document.getElementById('display-ready');
+        listContainer.innerHTML = '';
+        if(data.keep_ready && data.keep_ready.length > 0){
+            data.keep_ready.forEach(item => {
+                const li = document.createElement('li');
+                li.innerText = item;
+                listContainer.appendChild(li);
+            });
+        } else {
+            listContainer.innerHTML = '<li>Nothing specific needed.</li>';
+        }
+
+        // 2. Update Timeline Visuals
+        stepsData.forEach((_, i) => {
+            const circle = document.querySelector(`#step-node-${i} .step-circle`);
+            const text = document.querySelector(`#step-text-${i}`);
+            const number = circle.querySelector('.step-number');
+            const check = circle.querySelector('.step-check');
+
+            // Reset classes
+            circle.classList.remove('active-circle', 'completed-circle', 'bg-secondary');
+            circle.classList.add('bg-white'); // Default background
+            text.classList.remove('text-dark', 'fw-bolder');
+            text.classList.add('text-muted');
+            
+            // Logic for visual states
+            if (i < index) {
+                // Completed Steps
+                circle.classList.add('completed-circle');
+                number.classList.add('d-none');
+                check.classList.remove('d-none');
+            } else if (i === index) {
+                // Active Step
+                circle.classList.add('active-circle');
+                text.classList.add('text-dark', 'fw-bolder');
+                text.classList.remove('text-muted');
+                number.classList.remove('d-none');
+                check.classList.add('d-none');
+            } else {
+                // Future Steps
+                number.classList.remove('d-none');
+                check.classList.add('d-none');
+            }
+        });
+
+        // Hide completion screen if visible
+        document.getElementById('step-content').classList.remove('d-none');
+        document.getElementById('completion-screen').classList.add('d-none');
+    }
+
+    function nextStep() {
+        if (currentStepIndex < stepsData.length - 1) {
+            loadStep(currentStepIndex + 1);
+        } else {
+            // Finished
+            showCompletion();
+        }
+    }
+
+    function showCompletion() {
+        // Mark last step done
+        const lastIndex = stepsData.length - 1;
+        document.querySelector(`#step-node-${lastIndex} .step-circle`).classList.add('completed-circle');
+        document.querySelector(`#step-node-${lastIndex} .step-circle .step-number`).classList.add('d-none');
+        document.querySelector(`#step-node-${lastIndex} .step-circle .step-check`).classList.remove('d-none');
+
+        document.getElementById('step-content').classList.add('d-none');
+        document.getElementById('completion-screen').classList.remove('d-none');
+    }
+</script>
+
+<style>
+    /* Timeline Container */
+    .timeline-container {
+        position: relative;
+        padding-left: 10px;
+    }
+
+    /* The Vertical Line */
+    .timeline-line {
+        position: absolute;
+        left: 28px; /* Centers line with circle */
+        top: 20px;
+        bottom: 40px;
+        width: 4px;
+        background-color: #e9ecef;
+        z-index: 0;
+    }
+
+    /* Step Item Container */
+    .timeline-step {
+        position: relative;
+        z-index: 1; /* Above the line */
+    }
+
+    /* The Circle */
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid #e9ecef;
+        background-color: white;
+        font-weight: bold;
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+
+    /* Active State (Current) */
+    .active-circle {
+        border-color: var(--primary-color) !important;
+        background-color: var(--primary-color) !important;
+        color: white !important;
+        box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.2);
+        transform: scale(1.1);
+    }
+
+    /* Completed State (Past) */
+    .completed-circle {
+        border-color: #198754 !important; /* Green */
+        background-color: #198754 !important;
+        color: white !important;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    /* Hover Effect */
+    .timeline-step:hover .step-circle:not(.active-circle):not(.completed-circle) {
+        border-color: #adb5bd;
+    }
+</style>
+{% endblock %}

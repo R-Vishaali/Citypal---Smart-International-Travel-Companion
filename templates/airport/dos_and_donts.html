@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4 mb-5">
+    
+    <div class="d-flex align-items-center mb-5">
+        <a href="/airport" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <div>
+            <h2 class="fw-bold mb-0">Do's & Don'ts</h2>
+            <p class="text-muted mb-0">Etiquette for {{ airport_name }}</p>
+        </div>
+    </div>
+
+    <div class="row">
+        
+        <div class="col-md-6 mb-4">
+            <div class="d-flex align-items-center mb-4">
+                <div class="icon-box bg-success text-white rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h4 class="fw-bold text-success mb-0">Please Do</h4>
+            </div>
+
+            {% for item in dos %}
+            <div class="flip-card mb-3">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front bg-white border-start border-success border-5 shadow-sm rounded-3 p-4 d-flex align-items-center">
+                        <i class="fas fa-check-circle text-success me-3 fa-lg"></i>
+                        <h6 class="fw-bold mb-0 text-dark">{{ item.title }}</h6>
+                        <i class="fas fa-info-circle text-muted ms-auto small opacity-50"></i>
+                    </div>
+                    <div class="flip-card-back bg-success text-white rounded-3 p-4 d-flex align-items-center text-center">
+                        <p class="mb-0 small fw-medium">{{ item.description }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="d-flex align-items-center mb-4">
+                <div class="icon-box bg-danger text-white rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fas fa-times"></i>
+                </div>
+                <h4 class="fw-bold text-danger mb-0">Avoid This</h4>
+            </div>
+
+            {% for item in donts %}
+            <div class="flip-card mb-3">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front bg-white border-start border-danger border-5 shadow-sm rounded-3 p-4 d-flex align-items-center">
+                        <i class="fas fa-times-circle text-danger me-3 fa-lg"></i>
+                        <h6 class="fw-bold mb-0 text-dark">{{ item.title }}</h6>
+                        <i class="fas fa-info-circle text-muted ms-auto small opacity-50"></i>
+                    </div>
+                    <div class="flip-card-back bg-danger text-white rounded-3 p-4 d-flex align-items-center text-center">
+                        <p class="mb-0 small fw-medium">{{ item.description }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* FLIP CARD CSS MAGIC */
+    .flip-card {
+        background-color: transparent;
+        height: 80px; /* Fixed height for uniformity */
+        perspective: 1000px;
+        cursor: pointer;
+    }
+
+    .flip-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: left;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+    }
+
+    /* Flip on Hover */
+    .flip-card:hover .flip-card-inner {
+        transform: rotateX(180deg);
+    }
+
+    /* Front and Back Common */
+    .flip-card-front, .flip-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Back Specifics */
+    .flip-card-back {
+        transform: rotateX(180deg);
+        justify-content: center;
+    }
+</style>
+{% endblock %}

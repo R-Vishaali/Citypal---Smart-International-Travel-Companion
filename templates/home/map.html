@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; z-index: 1;">
+
+    <div class="bg-white shadow-sm p-3 z-3 d-flex align-items-center justify-content-between" style="height: 80px; flex-shrink: 0;">
+        <div class="d-flex align-items-center">
+            <a href="/home" class="btn btn-light rounded-circle me-3"><i class="fas fa-arrow-left"></i></a>
+            <div>
+                <h5 class="fw-bold mb-0">Navigation</h5>
+                <small class="text-muted">Find your way in {{ destination.city }}</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-0 flex-grow-1 position-relative" style="height: calc(100% - 80px);">
+        
+        <div class="col-md-5 col-lg-4 h-100 bg-white shadow-lg overflow-auto z-2 position-relative list-container">
+            <div class="p-4">
+                
+                <div class="bg-light p-3 rounded-4 mb-4 border">
+                    <div class="position-relative">
+                        <div style="position: absolute; left: 15px; top: 20px; bottom: 20px; width: 2px; background: #adb5bd; z-index: 1;"></div>
+                        <div style="position: absolute; left: 11px; top: 12px; width: 10px; height: 10px; background: #0d6efd; border-radius: 50%; z-index: 2;"></div>
+                        <div style="position: absolute; left: 11px; bottom: 12px; width: 10px; height: 10px; background: #dc3545; z-index: 2;"></div>
+
+                        <div class="mb-3 ms-4 position-relative">
+                            <label class="small text-muted fw-bold mb-1 ms-1">Start</label>
+                            <div class="input-group bg-white rounded-3 shadow-sm border-0">
+                                <input type="text" id="pickup-input" class="form-control border-0 shadow-none" placeholder="Your Location" value="My Current Location">
+                                <button class="btn btn-white border-0 text-primary" onclick="useCurrentLocation()">
+                                    <i class="fas fa-crosshairs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ms-4">
+                            <label class="small text-muted fw-bold mb-1 ms-1">Destination</label>
+                            <input type="text" id="dropoff-input" class="form-control border-0 shadow-sm rounded-3" placeholder="Search destination...">
+                        </div>
+                    </div>
+
+                    <button onclick="calculateRoute()" class="btn btn-primary w-100 mt-3 py-2 rounded-3 fw-bold shadow-sm">
+                        <i class="fas fa-directions me-2"></i> Find Route
+                    </button>
+                </div>
+
+                <div id="loading-spinner" class="text-center d-none my-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted small">Calculating best route...</p>
+                </div>
+
+                <div style="height: 50px;"></div>
+            </div>
+        </div>
+
+        <div class="col-md-7 col-lg-8 position-relative bg-light map-container">
+            <div id="map" style="width: 100%; height: 100%;"></div>
+            
+            <button id="show-directions-btn" class="btn shadow rounded-circle p-0 d-flex align-items-center justify-content-center" 
+                    onclick="toggleDirectionsBox(true)" title="Show Directions">
+                <i class="fas fa-map-signs text-white"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+<script>
+    let map, routingControl;
+    let userCoords = null;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const startLat = {{ destination.lat }};
+        const startLng = {{ destination.lng }};
+        
+        map = L.map('map').setView([startLat, startLng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+        useCurrentLocation();
+    });
+
+    function useCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(pos => {
+                userCoords = [pos.coords.latitude, pos.coords.longitude];
+                document.getElementById('pickup-input').value = "My Current Location";
+                L.marker(userCoords).addTo(map).bindPopup("You").openPopup();
+                map.setView(userCoords, 15);
+            });
+        }
+    }
+
+    function calculateRoute() {
+        const pickupVal = document.getElementById('pickup-input').value;
+        const dropoffVal = document.getElementById('dropoff-input').value;
+
+        if(!dropoffVal) { alert("Please enter a destination"); return; }
+
+        document.getElementById('loading-spinner').classList.remove('d-none');
+
+        // Reuse API for Geocoding (to get lat/lng of inputs)
+        fetch('/api/estimate-ride', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                pickup: pickupVal,
+                dropoff: dropoffVal,
+                pickup_coords: pickupVal.includes("Current") ? userCoords : null
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('loading-spinner').classList.add('d-none');
+            
+            const p = data.pickup;
+            const d = data.dropoff;
+
+            if(routingControl) map.removeControl(routingControl);
+
+            // Draw Route
+            routingControl = L.Routing.control({
+                waypoints: [ L.latLng(p.lat, p.lng), L.latLng(d.lat, d.lng) ],
+                routeWhileDragging: false,
+                lineOptions: { styles: [{color: '#0d6efd', opacity: 0.8, weight: 6}] },
+                createMarker: function(i, wp, nWps) {
+                    return L.marker(wp.latLng, {
+                        icon: L.icon({
+                            iconUrl: i === 0 
+                                ? 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png'
+                                : 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+                            iconSize: [25, 41], iconAnchor: [12, 41]
+                        })
+                    });
+                },
+                show: true, // Show text instructions
+                addWaypoints: false
+            }).addTo(map);
+
+            // Show Floating Button
+            document.getElementById('show-directions-btn').style.display = 'flex';
+
+            // Add Close Button Logic
+            routingControl.on('routesfound', function(e) {
+                addCloseButtonToBox();
+            });
+        });
+    }
+
+    function addCloseButtonToBox() {
+        var container = document.querySelector('.leaflet-routing-container');
+        if(container && !container.querySelector('.nav-close-btn')) {
+            var btn = document.createElement('button');
+            btn.innerHTML = '<i class="fas fa-times"></i>';
+            btn.className = 'nav-close-btn';
+            btn.title = "Minimize Directions";
+            btn.onclick = function() { toggleDirectionsBox(false); };
+            container.prepend(btn);
+        }
+        toggleDirectionsBox(true);
+    }
+
+    function toggleDirectionsBox(show) {
+        var container = document.querySelector('.leaflet-routing-container');
+        if(container) container.style.display = show ? 'block' : 'none';
+    }
+</script>
+
+<style>
+    /* Close Button (Red X) */
+    .nav-close-btn {
+        position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
+        background-color: #dc3545; color: white; border: none; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1001;
+        font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Floating Green Icon */
+    #show-directions-btn {
+        display: none; position: absolute; bottom: 25px; right: 10px; z-index: 1000;
+        width: 45px; height: 45px; font-size: 20px; border: 2px solid white;
+        background-color: #20c997; color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    #show-directions-btn:active { transform: scale(0.9); }
+
+    /* Responsive Mobile Split */
+    @media (max-width: 768px) {
+        .row.g-0 { flex-direction: column-reverse; }
+        .list-container { height: 50% !important; border-top-left-radius: 20px; border-top-right-radius: 20px; box-shadow: 0 -5px 20px rgba(0,0,0,0.1); }
+        .map-container { height: 50% !important; }
+        
+        /* Scrollable Directions Box on Mobile */
+        .leaflet-routing-container {
+            max-height: 180px !important; width: 90% !important;
+            margin: 10px auto !important; overflow-y: auto !important;
+            border-radius: 15px; font-size: 12px; z-index: 2000 !important;
+        }
+    }
+    @media (min-width: 769px) { .map-container { height: 100%; } .list-container { height: 100%; } }
+</style>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4 mb-5">
+    <div class="d-flex align-items-center mb-4">
+        <a href="/home" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <h4 class="fw-bold mb-0">Where to get SIM cards</h4>
+    </div>
+
+    <div class="d-flex justify-content-center mb-4">
+        <div class="bg-light p-1 rounded-pill d-inline-flex">
+            <button class="btn btn-white rounded-pill shadow-sm px-4 fw-bold">Tourist</button>
+            <button class="btn btn-transparent rounded-pill px-4 text-muted">Resident</button>
+        </div>
+    </div>
+
+    <h6 class="text-muted fw-bold mb-3 small text-uppercase ls-1">SIMs Available</h6>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-3 overflow-hidden">
+        <div class="card-body p-4 position-relative">
+            <div class="watermark-icon text-primary">
+                <i class="fas fa-qrcode"></i>
+            </div>
+            
+            <div class="position-relative" style="z-index: 2;">
+                <h5 class="fw-bold text-primary mb-2">{{ content.esim.title }}</h5>
+                <p class="text-muted small mb-3">{{ content.esim.desc }}</p>
+                
+                <ul class="list-unstyled small text-muted mb-4">
+                    {% for pro in content.esim.pros %}
+                    <li class="mb-1"><i class="fas fa-check-circle text-success me-2"></i>{{ pro }}</li>
+                    {% endfor %}
+                </ul>
+
+                <a href="#" onclick="goToPlan('esim')" class="btn btn-outline-primary rounded-pill w-100 fw-bold">
+                    View eSIM Plans
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+        <div class="card-body p-4 position-relative">
+            <div class="watermark-icon text-dark">
+                <i class="fas fa-sim-card"></i>
+            </div>
+
+            <div class="position-relative" style="z-index: 2;">
+                <h5 class="fw-bold text-dark mb-2">{{ content.physical.title }}</h5>
+                <p class="text-muted small mb-3">{{ content.physical.desc }}</p>
+                
+                <ul class="list-unstyled small text-muted mb-4">
+                    {% for pro in content.physical.pros %}
+                    <li class="mb-1"><i class="fas fa-check-circle text-success me-2"></i>{{ pro }}</li>
+                    {% endfor %}
+                </ul>
+
+                <a href="#" onclick="goToPlan('physical')" class="btn btn-dark rounded-pill w-100 fw-bold">
+                    View Plans
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-light rounded-4 p-3">
+        <h6 class="fw-bold mb-2"><i class="fas fa-lightbulb text-warning me-2"></i>Tips</h6>
+        <ul class="mb-0 ps-3 small text-muted">
+            {% for tip in content.tips %}
+            <li>{{ tip }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script>
+    function goToPlan(type) {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    window.location.href = `/essentials/sim-card/${type}?lat=${pos.coords.latitude}&lng=${pos.coords.longitude}`;
+                },
+                () => { window.location.href = `/essentials/sim-card/${type}`; }
+            );
+        } else {
+            window.location.href = `/essentials/sim-card/${type}`;
+        }
+    }
+</script>
+
+<style>
+    /* Desktop Default: Large Icon */
+    .watermark-icon {
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding: 1.5rem;
+        opacity: 0.1; /* Subtle opacity */
+        font-size: 5rem; /* Large size */
+        z-index: 1;
+        transition: all 0.3s ease;
+        pointer-events: none; /* Let clicks pass through */
+    }
+
+    /* Mobile Responsive Fix */
+    @media (max-width: 576px) {
+        .watermark-icon {
+            font-size: 3.5rem; /* Smaller icon on mobile */
+            padding: 1rem;
+            opacity: 0.08; /* Even more subtle */
+            top: 5px;
+            right: 5px;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <div class="d-flex align-items-center mb-5">
+        <a href="/profile" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <h4 class="fw-bold mb-0">Edit Profile</h4>
+    </div>
+
+    <form action="/profile/edit" method="POST">
+        
+        <div class="mb-4">
+            <label class="text-muted fw-bold small ms-2 mb-2">Name</label>
+            <div class="input-group bg-white rounded-4 shadow-sm overflow-hidden p-1">
+                <input type="text" name="full_name" class="form-control border-0 shadow-none ps-3" 
+                       value="{{ user.full_name }}" required>
+                <span class="input-group-text bg-transparent border-0 text-primary small fw-bold">Edit</span>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="text-muted fw-bold small ms-2 mb-2">Email</label>
+            <div class="input-group bg-white rounded-4 shadow-sm overflow-hidden p-1">
+                <input type="email" name="email" class="form-control border-0 shadow-none ps-3" 
+                       value="{{ user.email }}" required>
+                <span class="input-group-text bg-transparent border-0 text-primary small fw-bold">Edit</span>
+            </div>
+        </div>
+
+        <div class="mb-5">
+            <label class="text-muted fw-bold small ms-2 mb-2">Password</label>
+            <div class="input-group bg-white rounded-4 shadow-sm overflow-hidden p-1">
+                <input type="password" name="password" class="form-control border-0 shadow-none ps-3" 
+                       placeholder="Enter new password to change">
+                <span class="input-group-text bg-transparent border-0 text-primary small fw-bold">Edit</span>
+            </div>
+            <div class="form-text ms-2 mt-2 text-muted small">
+                <i class="fas fa-info-circle me-1"></i> Leave empty to keep current password.
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-dark w-100 py-3 rounded-pill fw-bold shadow">
+            Save Changes
+        </button>
+
+    </form>
+
+</div>
+
+<style>
+    .form-control:focus {
+        background-color: #fff;
+    }
+</style>
+{% endblock %}

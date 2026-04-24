@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    
+    <div class="d-flex align-items-center mb-4">
+        <a href="/home" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <h2 class="fw-bold mb-0 text-danger">Emergency</h2>
+    </div>
+
+    <a href="/emergency/contacts" class="text-decoration-none">
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+            <div class="card-body p-4 d-flex align-items-center">
+                <div class="icon-box bg-danger bg-opacity-10 text-danger rounded-circle p-3 me-3">
+                    <i class="fas fa-phone-alt fa-lg"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-0">Emergency Contact</h5>
+            </div>
+        </div>
+    </a>
+
+    <a href="/emergency/embassy" class="text-decoration-none">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4 d-flex align-items-center">
+                <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3">
+                    <i class="fas fa-building fa-lg"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-0">Embassy Information</h5>
+            </div>
+        </div>
+    </a>
+
+    <div class="row g-3">
+        <div class="col-4">
+            <div onclick="findNearby('Police Station')" class="card border-0 shadow-sm rounded-4 text-center p-3 h-100 cursor-pointer btn-hover">
+                <div class="mb-2 text-dark"><i class="fas fa-user-shield fa-2x"></i></div>
+                <small class="fw-bold text-dark">Police Station</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div onclick="findNearby('Hospital')" class="card border-0 shadow-sm rounded-4 text-center p-3 h-100 cursor-pointer btn-hover">
+                <div class="mb-2 text-danger"><i class="fas fa-hospital fa-2x"></i></div>
+                <small class="fw-bold text-dark">Hospital</small>
+            </div>
+        </div>
+        <div class="col-4">
+            <div onclick="findNearby('Pharmacy')" class="card border-0 shadow-sm rounded-4 text-center p-3 h-100 cursor-pointer btn-hover">
+                <div class="mb-2 text-success"><i class="fas fa-first-aid fa-2x"></i></div>
+                <small class="fw-bold text-dark">Pharmacy</small>
+            </div>
+        </div>
+    </div>
+
+    <div id="loc-loading" class="position-fixed top-0 start-0 w-100 h-100 bg-white bg-opacity-75 d-none flex-column align-items-center justify-content-center" style="z-index: 1050;">
+        <div class="spinner-border text-danger mb-3" role="status"></div>
+        <h5 class="fw-bold text-dark">Locating you...</h5>
+        <p class="text-muted small">Please allow location access</p>
+    </div>
+
+</div>
+
+<script>
+    function findNearby(type) {
+        const loader = document.getElementById('loc-loading');
+        loader.classList.remove('d-none');
+        loader.classList.add('d-flex');
+
+        if (navigator.geolocation) {
+            // Updated options for High Accuracy
+            const options = {
+                enableHighAccuracy: true, // Forces WiFi/GPS over IP
+                timeout: 10000,           // Wait up to 10s for best signal
+                maximumAge: 0             // Don't use cached old location
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    window.location.href = `/emergency/nearby?type=${encodeURIComponent(type)}&lat=${lat}&lng=${lng}`;
+                },
+                (error) => {
+                    console.warn(`ERROR(${error.code}): ${error.message}`);
+                    // Fallback: If GPS fails, still go to page but send 0,0 (Backend will use City Center)
+                    window.location.href = `/emergency/nearby?type=${encodeURIComponent(type)}&lat=0&lng=0`;
+                },
+                options
+            );
+        } else {
+            alert("Geolocation is not supported by this browser.");
+            loader.classList.add('d-none');
+            loader.classList.remove('d-flex');
+        }
+    }
+</script>
+
+<style>
+    .cursor-pointer { cursor: pointer; }
+    .btn-hover:active { transform: scale(0.95); transition: transform 0.1s; background-color: #f8f9fa; }
+</style>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        
+        <div class="text-center mb-4">
+            <div class="bg-white d-inline-block p-3 rounded-circle shadow-sm">
+                <i class="fas fa-compass fa-2x" style="color: var(--primary-color);"></i>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <h2 class="text-center mb-2">Welcome Back</h2>
+            <p class="text-center text-muted mb-4">Sign in to continue your journey</p>
+            
+            <form method="POST" action="/login">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0 rounded-start-3 ps-3">
+                            <i class="far fa-envelope text-muted"></i>
+                        </span>
+                        <input type="email" name="email" class="form-control border-0 bg-light" placeholder="Enter your email" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0 rounded-start-3 ps-3">
+                            <i class="fas fa-lock text-muted"></i>
+                        </span>
+                        <input type="password" name="password" class="form-control border-0 bg-light" placeholder="Enter your password" required>
+                    </div>
+                    
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-3 mb-3">Sign In</button>
+            </form>
+
+            
+
+            
+
+            <p class="text-center mt-4 small">
+                Don't have an account? <a href="/register">Sign Up</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

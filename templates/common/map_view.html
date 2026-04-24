@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex flex-column h-100">
+    
+    <div class="position-absolute top-0 start-0 w-100 p-3 z-3">
+        <button onclick="history.back()" class="btn btn-light rounded-circle shadow-sm">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+    </div>
+
+    <div id="map" class="flex-grow-1" style="height: 100vh; width: 100%;"></div>
+
+    <div class="position-absolute bottom-0 start-0 w-100 p-3 z-3">
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-body p-4 d-flex align-items-center">
+                <div class="icon-box bg-danger bg-opacity-10 text-danger rounded-circle p-3 me-3">
+                    <i class="fas fa-map-pin fa-lg"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0">{{ name }}</h5>
+                    <small class="text-muted">Pinned Location</small>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query={{ lat }},{{ lng }}" target="_blank" class="btn btn-primary rounded-circle ms-auto shadow-sm" style="width: 50px; height: 50px; display: grid; place-items: center;">
+                    <i class="fas fa-directions"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const lat = {{ lat }};
+        const lng = {{ lng }};
+        const name = "{{ name }}";
+
+        const map = L.map('map').setView([lat, lng], 16);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        L.marker([lat, lng]).addTo(map)
+            .bindPopup(`<b>${name}</b>`)
+            .openPopup();
+    });
+</script>
+{% endblock %}

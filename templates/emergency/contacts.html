@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="background-overlay"></div>
+
+<div class="container py-4 position-relative" style="z-index: 2;">
+    
+    <div class="d-flex align-items-center mb-4">
+        <a href="/emergency" class="btn btn-light rounded-circle me-3 shadow-sm"><i class="fas fa-arrow-left"></i></a>
+        <h4 class="fw-bold mb-0">Emergency Contacts</h4>
+    </div>
+
+    <div class="d-grid gap-3">
+        {% for contact in contacts %}
+        <div class="card border-0 shadow-sm rounded-4 hover-lift">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="icon-box rounded-circle me-3 d-flex align-items-center justify-content-center
+                        {% if 'Police' in contact.title %} bg-primary bg-opacity-10 text-primary
+                        {% elif 'Ambulance' in contact.title %} bg-danger bg-opacity-10 text-danger
+                        {% elif 'Fire' in contact.title %} bg-warning bg-opacity-10 text-warning
+                        {% else %} bg-secondary bg-opacity-10 text-secondary {% endif %}" 
+                        style="width: 50px; height: 50px;">
+                        
+                        {% if 'Police' in contact.title %} <i class="fas fa-user-shield fa-lg"></i>
+                        {% elif 'Ambulance' in contact.title %} <i class="fas fa-ambulance fa-lg"></i>
+                        {% elif 'Fire' in contact.title %} <i class="fas fa-fire-extinguisher fa-lg"></i>
+                        {% else %} <i class="fas fa-phone-alt fa-lg"></i> {% endif %}
+                    </div>
+                    
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">{{ contact.title }}</small>
+                        <h2 class="fw-bold mb-0 text-dark">{{ contact.number }}</h2>
+                    </div>
+                </div>
+                
+                <a href="tel:{{ contact.number }}" class="btn btn-success rounded-circle shadow p-0 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; transition: transform 0.2s;">
+                    <i class="fas fa-phone fa-lg"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+        <p class="text-muted small">Other Contacts</p>
+        <button class="btn btn-link text-decoration-none text-muted" onclick="alert('For other inquiries, please visit the local embassy.')">
+            <i class="fas fa-info-circle me-1"></i> More Info
+        </button>
+    </div>
+
+</div>
+
+<style>
+    /* Background Image Setup */
+    .background-overlay {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        /* REPLACE THIS URL with the image path you saved */
+       /* background: url('/static/images/emergency-bg.png') no-repeat center center fixed; 
+        /* Fallback URL if you haven't saved it yet */
+        background: url('https://img.freepik.com/free-vector/clean-medical-background_53876-97927.jpg?w=1380') no-repeat center center fixed; 
+        background-size: cover;
+        opacity: 0.4; /* Slightly more visible for this clean bg */
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    /* Card Hover Animation */
+    .hover-lift {
+        transition: transform 0.2s, box-shadow 0.2s;
+        background: rgba(255, 255, 255, 0.95); /* Slightly transparent card */
+        backdrop-filter: blur(5px);
+    }
+    .hover-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08) !important;
+    }
+    
+    /* Phone Button Animation */
+    .btn-success:hover {
+        transform: scale(1.1) rotate(15deg);
+    }
+</style>
+{% endblock %}

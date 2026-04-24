@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary-color: #2dd4bf; /* Teal/Cyan from screenshot */
+    --primary-hover: #14b8a6;
+    --text-dark: #1f2937;
+    --text-muted: #6b7280;
+    --bg-light: #f9fafb;
+    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
+/* Card Styling */
+.auth-card {
+    background: white;
+    border-radius: 1.5rem; /* Rounded corners like image */
+    border: none;
+    box-shadow: var(--card-shadow);
+    padding: 2rem;
+}
+
+/* Headings */
+h2, h3 {
+    font-weight: 700;
+    color: var(--text-dark);
+}
+
+/* Form Inputs */
+.form-control {
+    background-color: #f3f4f6;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.form-control:focus {
+    background-color: white;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.1);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border: none;
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+.btn-social {
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    color: var(--text-dark);
+    font-weight: 500;
+}
+
+.btn-social:hover {
+    background-color: #f9fafb;
+}
+
+/* Links */
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+a:hover {
+    color: var(--primary-hover);
+}

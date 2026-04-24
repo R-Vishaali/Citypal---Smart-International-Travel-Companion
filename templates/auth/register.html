@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5 col-lg-4">
+        
+        <div class="text-center mb-4">
+            <div class="bg-white d-inline-block p-3 rounded-circle shadow-sm">
+                <i class="fas fa-user-plus fa-2x" style="color: var(--primary-color);"></i>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <h2 class="text-center mb-2">Create Account</h2>
+            <p class="text-center text-muted mb-4">Start your adventure today</p>
+            
+            <form method="POST" action="/send-otp">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Full Name</label>
+                    <input type="text" name="full_name" class="form-control" placeholder="John Doe" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Create a password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-3">Send OTP</button>
+            </form>
+
+            <p class="text-center mt-4 small">
+                Already have an account? <a href="/login">Sign In</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; z-index: 1;">
+
+    <div class="bg-white shadow-sm p-3 z-3 d-flex align-items-center justify-content-between" style="height: 80px; flex-shrink: 0;">
+        <div class="d-flex align-items-center">
+            <a href="/essentials/sim-card" class="btn btn-light rounded-circle me-3"><i class="fas fa-arrow-left"></i></a>
+            <div>
+                <h5 class="fw-bold mb-0">{{ sim_type }} Plans</h5>
+                <small class="text-muted">for {{ dest.city }}</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-0 flex-grow-1 position-relative" style="height: calc(100% - 80px);">
+
+        <div class="col-md-5 col-lg-4 h-100 bg-light shadow-lg overflow-auto z-2 position-relative list-container">
+            <div class="p-3">
+                
+                <h6 class="fw-bold text-muted mb-3 small text-uppercase">Recommended Providers</h6>
+                {% if providers %}
+                    {% for prov in providers %}
+                    <div class="card border-0 shadow-sm mb-3 rounded-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="fw-bold mb-0">{{ prov.name }}</h6>
+                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill">{{ prov.tag }}</span>
+                            </div>
+                            <p class="small text-muted mb-0">{{ prov.desc }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-warning small">
+                        Gemini could not find specific providers.
+                    </div>
+                {% endif %}
+
+                <hr class="my-4 opacity-25">
+
+                <h6 class="fw-bold text-muted mb-3 small text-uppercase">Where can you get it?</h6>
+                
+                {% if places %}
+                    {% for place in places %}
+                    <div class="card border-0 shadow-sm mb-3 result-card" onclick="flyToPlace({{ place.lat }}, {{ place.lng }})">
+                        <div class="card-body p-3">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ place.name }}</h6>
+                                    <p class="small text-muted mb-1"><i class="fas fa-map-marker-alt me-1 text-danger"></i> {{ place.address }}</p>
+                                    <span class="badge bg-light text-dark border">{{ place.type }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex mt-3">
+                                <button class="btn btn-sm btn-outline-primary flex-grow-1" 
+                                        onclick="showOnMap(event, {{ place.lat }}, {{ place.lng }}, '{{ place.name | replace("'", "\\'") }}')">
+                                    <i class="fas fa-eye"></i> View on Map
+                                </button>
+                                <button class="btn btn-sm btn-primary flex-grow-1" 
+                                        onclick="getDirections(event, {{ place.lat }}, {{ place.lng }}, '{{ place.name | replace("'", "\\'") }}')">
+                                    <i class="fas fa-location-arrow"></i> Navigate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <p class="small">No specific locations found.</p>
+                    </div>
+                {% endif %}
+                
+                <div style="height: 50px;"></div>
+            </div>
+        </div>
+
+        <div class="col-md-7 col-lg-8 position-relative bg-white map-container">
+            <div id="map" style="width: 100%; height: 100%; background: #e5e7eb;"></div>
+            
+            <button id="show-directions-btn" class="btn shadow rounded-circle p-0 d-flex align-items-center justify-content-center" 
+                    onclick="toggleDirectionsBox(true)" title="Show Directions">
+                <i class="fas fa-map-signs text-white"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+<script>
+    var map;
+    var routingControl = null;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var places = {{ places | tojson | safe }};
+        var userLat = {{ user_lat }};
+        var userLng = {{ user_lng }};
+        
+        // Map Center Logic
+        var startLat = 11.93; 
+        var startLng = 79.83;
+        var destLat = {{ dest.lat if dest.lat else 0 }};
+        var destLng = {{ dest.lng if dest.lng else 0 }};
+
+        if (userLat !== 0) {
+            startLat = userLat;
+            startLng = userLng;
+        } else if (places && places.length > 0) {
+            startLat = places[0].lat;
+            startLng = places[0].lng;
+        } else if (destLat !== 0) {
+            startLat = destLat;
+            startLng = destLng;
+        }
+
+        map = L.map('map').setView([startLat, startLng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+        var redIcon = L.icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png', shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41] });
+        var blueIcon = L.icon({ iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png', shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png', iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41] });
+
+        if (userLat !== 0) {
+            L.marker([userLat, userLng], { icon: blueIcon }).addTo(map).bindPopup("<b>You</b>").openPopup();
+        }
+
+        if (places && places.length > 0) {
+            places.forEach(function (place) {
+                if (place.lat && place.lng) {
+                    L.marker([place.lat, place.lng], { icon: redIcon }).addTo(map)
+                        .bindPopup(`<b>${place.name}</b><br>${place.address}`);
+                }
+            });
+        }
+        
+        setTimeout(function () { map.invalidateSize(); }, 500);
+    });
+
+    // --- GLOBAL MAP FUNCTIONS ---
+
+    window.flyToPlace = function(lat, lng) {
+        if(map) map.flyTo([lat, lng], 16, { animate: true, duration: 1.5 });
+    };
+
+    window.showOnMap = function(event, lat, lng, name) {
+        event.stopPropagation();
+        if(map) {
+            map.flyTo([lat, lng], 16, { animate: true, duration: 1.5 });
+            L.popup().setLatLng([lat, lng]).setContent(`<b>${name}</b>`).openOn(map);
+        }
+    };
+
+    // --- NAVIGATION WITH CLOSE BUTTON FIX ---
+    window.getDirections = function(event, targetLat, targetLng, placeName) {
+        event.stopPropagation();
+        
+        if (!navigator.geolocation) { alert("Enable GPS"); return; }
+        
+        if (routingControl) {
+            map.removeControl(routingControl);
+            routingControl = null;
+        }
+        
+        navigator.geolocation.getCurrentPosition(function (position) {
+            var uLat = position.coords.latitude;
+            var uLng = position.coords.longitude;
+            
+            if(map) {
+                routingControl = L.Routing.control({
+                    waypoints: [L.latLng(uLat, uLng), L.latLng(targetLat, targetLng)],
+                    lineOptions: { styles: [{ color: '#3b82f6', opacity: 0.8, weight: 6 }] },
+                    createMarker: function () { return null; },
+                    show: true, fitSelectedRoutes: true
+                }).addTo(map);
+
+                // Show the floating button
+                document.getElementById('show-directions-btn').style.display = 'flex';
+
+                routingControl.on('routesfound', function(e) {
+                    addCloseButtonToBox();
+                });
+            }
+        }, function(err) { alert("Could not get location."); }, { enableHighAccuracy: true });
+    };
+
+    function addCloseButtonToBox() {
+        var container = document.querySelector('.leaflet-routing-container');
+        if(container && !container.querySelector('.nav-close-btn')) {
+            var btn = document.createElement('button');
+            btn.innerHTML = '<i class="fas fa-times"></i>';
+            btn.className = 'nav-close-btn';
+            btn.title = "Minimize Directions";
+            btn.onclick = function() { toggleDirectionsBox(false); };
+            container.prepend(btn);
+        }
+        toggleDirectionsBox(true);
+    }
+
+    window.toggleDirectionsBox = function(show) {
+        var container = document.querySelector('.leaflet-routing-container');
+        if(container) {
+            if(show) {
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        }
+    };
+</script>
+
+<style>
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    .result-card { transition: transform 0.2s; cursor: pointer; }
+    .result-card:hover { transform: translateY(-2px); background-color: #f8f9fa; }
+
+    /* --- GREEN FLOATING ICON (Bottom Right) --- */
+    #show-directions-btn {
+        display: none; /* Hidden until nav starts */
+        position: absolute;
+        bottom: 25px; /* Above OSM watermark */
+        right: 10px;
+        z-index: 1000;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+        border: 2px solid white;
+        background-color: #20c997; /* Green Theme */
+        color: white;
+        transition: transform 0.2s;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    #show-directions-btn:active { transform: scale(0.9); }
+
+    /* --- CLOSE BUTTON INSIDE BOX --- */
+    .nav-close-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; z-index: 1001;
+        font-size: 14px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* --- RESPONSIVE MOBILE FIXES --- */
+    @media (max-width: 768px) {
+        .row.g-0 { flex-direction: column-reverse; }
+        .col-md-5 { height: 60% !important; }
+        .map-container { height: 40% !important; }
+
+        /* Fix Directions Box for Mobile */
+        .leaflet-routing-container {
+            max-height: 180px !important;
+            width: 90% !important;
+            margin: 10px auto !important;
+            overflow-y: auto !important;
+            border-radius: 15px;
+            font-size: 12px;
+            z-index: 2000 !important;
+        }
+    }
+
+    @media (min-width: 769px) {
+        .map-container { height: 100%; }
+    }
+</style>
+{% endblock %}
